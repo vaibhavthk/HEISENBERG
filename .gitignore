@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+heisenberg-report/
+tests/golden/*/stdout.json
+
+# legacy analyzer: read-only local reference, never tracked or shipped
+legacy/
+*.log
+
+# sootup engine build output (jars live in ~/.heisenberg/engines/sootup)
+engines/sootup/target/
