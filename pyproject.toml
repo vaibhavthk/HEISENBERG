@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heisenberg-apk"
+version = "0.3.1"
+description = "Android APK static analysis with verifiable evidence - CLI-first, MCP-thin, no LLM."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Heisenberg contributors" }]
+keywords = [
+  "android",
+  "apk",
+  "security",
+  "masvs",
+  "mcp",
+  "static-analysis",
+  "sarif",
+  "sbom",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+# The deterministic core needs NOTHING but the stdlib. CLI surface only Typer+Rich.
+dependencies = [
+  "typer>=0.12",
+  "rich>=13.0",
+  "pyyaml>=6.0",  # MIT - required by core/rules/loader.py for the YAML rules engine
+]
+
+[project.optional-dependencies]
+mcp = ["fastmcp>=2.0"]
+native = ["androguard>=3.4"]  # Apache-2.0 - the single documented in-process library exception
+full = ["fastmcp>=2.0", "androguard>=3.4"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/heisenberg-apk/heisenberg-apk"
+Repository = "https://github.com/heisenberg-apk/heisenberg-apk"
+Issues = "https://github.com/heisenberg-apk/heisenberg-apk/issues"
+Documentation = "https://github.com/heisenberg-apk/heisenberg-apk/tree/main/docs"
+Changelog = "https://github.com/heisenberg-apk/heisenberg-apk/blob/main/docs/MIGRATION.md"
+
+[project.scripts]
+heisenberg = "heisenberg.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["heisenberg*"]
+
+[tool.setuptools.package-data]
+heisenberg = ["data/SKILL.md", "data/rules/*.yaml", "data/semgrep/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
