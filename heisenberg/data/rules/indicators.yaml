@@ -1,0 +1,23 @@
+# Behaviour indicators (no MASVS claim - informational surface evidence).
+rules:
+  - id: HBS-IND/RUNTIME-EXEC
+    title: "Runtime.exec surface (native process spawn from Java)"
+    severity: medium
+    confidence: low
+    tier_contribution: 1
+    match: { kind: string, pattern: '(?i)\bruntime\.exec\b|Ljava/lang/Runtime;->exec' }
+    masvs: []
+    m1_m10: []
+    remediation: "Confirm the command line at the call site with a decompiler before judging."
+    limits: "string presence only: the exact command and context are unknown in-process"
+
+  - id: HBS-IND/DYNAMIC-LOAD
+    title: "Dynamic code loading surface (DexClassLoader / PathClassLoader)"
+    severity: medium
+    confidence: low
+    tier_contribution: 2
+    match: { kind: string, pattern: 'DexClassLoader|PathClassLoader|InMemoryDexClassLoader' }
+    masvs: []
+    m1_m10: ["M7"]
+    remediation: "Audit the dynamically loaded payloads (packers and droppers use the same mechanism)."
+    limits: "class reference only: payload identity requires decompilation"
