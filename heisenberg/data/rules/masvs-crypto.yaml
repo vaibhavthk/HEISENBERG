@@ -1,0 +1,46 @@
+# MASVS-CRYPTO rule family (starter set, MIT).
+# base_rate: null everywhere - rates are MEASURED on a real corpus, never guessed.
+rules:
+  - id: MASVS-CRYPTO-1/weak-cipher-des
+    title: "DES cipher requested (weak, 56-bit effective key)"
+    severity: high
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: '(?<![A-Z])DES(/ECB)?(?![A-Z])' }
+    masvs: ["MASVS-CRYPTO-1"]
+    m1_m10: ["M10"]
+    remediation: "Replace with AES-GCM (ChaCha20-Poly1305 acceptable); DES/3DES are retired."
+    limits: "string-pool match only: the call site and mode of use are not decompiled in-process"
+
+  - id: MASVS-CRYPTO-1/weak-hash-md5
+    title: "MD5 digest requested (collision-broken)"
+    severity: medium
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: '(?<![A-Z])MD5(?![A-Z])' }
+    masvs: ["MASVS-CRYPTO-1"]
+    m1_m10: ["M10"]
+    remediation: "Use SHA-256+ for digests; only use MD5 for non-security cache keys."
+    limits: "string-pool match only: may be a legacy cache-key use, not a security use"
+
+  - id: MASVS-CRYPTO-1/weak-hash-sha1
+    title: "SHA-1 digest requested (collision-broken)"
+    severity: medium
+    confidence: low
+    tier_contribution: 1
+    match: { kind: string, pattern: '(?<![A-Z])SHA-?1(?![0-9A-Z])' }
+    masvs: ["MASVS-CRYPTO-1"]
+    m1_m10: ["M10"]
+    remediation: "Use SHA-256+."
+    limits: "string-pool match only; SHA-1 appears in certificate chain strings of legit SDKs"
+
+  - id: MASVS-CRYPTO-2/hardcoded-symmetric-key
+    title: "Symmetric key constructed from literal bytes (SecretKeySpec + string pool)"
+    severity: high
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: 'javax.crypto.spec.SecretKeySpec' }
+    masvs: ["MASVS-CRYPTO-2"]
+    m1_m10: ["M10"]
+    remediation: "Derive keys from the Android Keystore; never embed key bytes."
+    limits: "class reference only: proves the API is linked, not that the key is literal - decompile to confirm"
