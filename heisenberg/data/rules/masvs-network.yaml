@@ -1,0 +1,34 @@
+# MASVS-NETWORK rule family (starter set, MIT).
+rules:
+  - id: MASVS-NETWORK-1/cleartext-url
+    title: "Cleartext http:// endpoint embedded in the string pool"
+    severity: medium
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: '(?i)\bhttp://[^\s]{4,}' }
+    masvs: ["MASVS-NETWORK-1"]
+    m1_m10: ["M5"]
+    remediation: "Serve https:// only and forbid cleartext via networkSecurityConfig (cleartextTrafficPermitted=false)."
+    limits: "endpoint presence only: payload confidentiality is not inferred"
+
+  - id: MASVS-NETWORK-2/trust-all-hostnames
+    title: "Permissive hostname verification (ALLOW_ALL_HOSTNAME_VERIFIER)"
+    severity: high
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: '(?i)ALLOW_ALL_HOSTNAME_VERIFIER|TrustAllX509TrustManager' }
+    masvs: ["MASVS-NETWORK-2"]
+    m1_m10: ["M5"]
+    remediation: "Verify hostnames against the certificate CN/SAN; remove the permissive verifier."
+    limits: "constant match only: the no-op verifier implementation needs decompilation to confirm"
+
+  - id: MASVS-NETWORK-2/set-default-hostname-verifier
+    title: "Global hostname verifier replaced (setDefaultHostnameVerifier)"
+    severity: medium
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: 'setDefaultHostnameVerifier' }
+    masvs: ["MASVS-NETWORK-2"]
+    m1_m10: ["M5"]
+    remediation: "Scope hostname verification per-connection instead of globally."
+    limits: "API presence only: the replacement verifier may still be strict"
