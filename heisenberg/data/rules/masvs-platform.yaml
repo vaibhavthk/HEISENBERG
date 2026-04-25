@@ -1,0 +1,23 @@
+# MASVS-PLATFORM rule family (starter set, MIT).
+rules:
+  - id: MASVS-PLATFORM-2/js-bridge
+    title: "JavaScript bridge enabled (addJavascriptInterface surface)"
+    severity: high
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: 'addJavascriptInterface' }
+    masvs: ["MASVS-PLATFORM-2"]
+    m1_m10: ["M8"]
+    remediation: "Bridge only non-sensitive methods, targetSdk>=17 (JS to Java @JavascriptInterface), validate bridge inputs."
+    limits: "API presence only: the bridged methods need decompilation to assess"
+
+  - id: MASVS-PLATFORM-2/webview-js-enabled
+    title: "WebView JavaScript execution enabled (setJavaScriptEnabled)"
+    severity: low
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: 'setJavaScriptEnabled' }
+    masvs: ["MASVS-PLATFORM-2"]
+    m1_m10: ["M8"]
+    remediation: "Keep JS enabled only on trusted content; disable for untrusted web sources."
+    limits: "API presence only: enabled state is an argument, not a constant"
