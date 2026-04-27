@@ -1,0 +1,23 @@
+# MASVS-STORAGE rule family (starter set, MIT).
+rules:
+  - id: MASVS-STORAGE-2/external-storage
+    title: "External (shared) storage access (world-readable on old devices)"
+    severity: low
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: 'getExternalStorageDirectory|getExternalFilesDirs' }
+    masvs: ["MASVS-STORAGE-2"]
+    m1_m10: ["M9"]
+    remediation: "Use app-private storage; never write sensitive data to shared storage."
+    limits: "API presence only: the data written is not inferred"
+
+  - id: MASVS-STORAGE-2/world-readable-prefs
+    title: "Preferences/files opened with world-readable/writable flags"
+    severity: medium
+    confidence: medium
+    tier_contribution: 1
+    match: { kind: string, pattern: 'MODE_WORLD_READABLE|MODE_WORLD_WRITEABLE' }
+    masvs: ["MASVS-STORAGE-2"]
+    m1_m10: ["M9"]
+    remediation: "Use MODE_PRIVATE (flag is deprecated and API>=24 fails anyway)."
+    limits: "constant presence only"
