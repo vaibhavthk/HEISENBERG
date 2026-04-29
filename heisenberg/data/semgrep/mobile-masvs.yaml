@@ -1,0 +1,164 @@
+# HEISENBERG semgrep starter pack (Apache-2.0).
+# Runs over jadx-decompiled sources when the semgrep engine is installed.
+# metadata fields heisenberg reads:
+#   tier_contribution - Evidence-Tier contribution, capped at 2 by the core
+#   masvs / m1_m10     - OWASP mappings
+#   title / remediation
+rules:
+  - id: heisenberg-webview-js-bridge
+    languages: [java, kotlin]
+    message: "WebView JavaScript bridge enabled - the exported surface of the page becomes app code"
+    severity: WARNING
+    metadata:
+      title: "addJavascriptInterface exposed to WebView content"
+      tier_contribution: 2
+      masvs: ["MASVS-PLATFORM-2"]
+      m1_m10: ["M1"]
+      remediation: "Restrict JavaScript interfaces to trusted content; disable file/Universal access; target API >= 17 and annotate methods with @JavascriptInterface."
+    patterns:
+      - pattern: $WV.addJavascriptInterface($OBJ, ...)
+
+  - id: heisenberg-webview-file-access
+    languages: [java, kotlin]
+    message: "WebView file access enabled - file:// content can reach app-private storage"
+    severity: WARNING
+    metadata:
+      title: "WebView allows file access"
+      tier_contribution: 2
+      masvs: ["MASVS-PLATFORM-2"]
+      m1_m10: ["M1"]
+      remediation: "Disable setAllowFileAccess / setAllowFileAccessFromFileURLs unless strictly required."
+    patterns:
+      - pattern: $WV.setAllowFileAccess(true)
+
+  - id: heisenberg-ssl-trust-all
+    languages: [java, kotlin]
+    message: "Trust-all X509TrustManager - TLS is effectively disabled for this connection"
+    severity: ERROR
+    metadata:
+      title: "Certificate validation disabled (trust-all manager)"
+      tier_contribution: 2
+      masvs: ["MASVS-NETWORK-1", "MASVS-NETWORK-2"]
+      m1_m10: ["M3"]
+      remediation: "Implement real certificate/pinning validation; remove empty checkServerTrusted implementations."
+    patterns:
+      - pattern-inside: |
+          class $C implements X509TrustManager {
+            ...
+          }
+      - pattern: |
+          public void checkServerTrusted(...) {
+            ...
+          }
+      - pattern-not: |
+          public void checkServerTrusted(...) {
+            throw new CertificateException(...);
+            ...
+          }
+
+  - id: heisenberg-weak-cipher-des
+    languages: [java, kotlin]
+    message: "DES/ECB cipher requested - deprecated and weak for data at rest or transit"
+    severity: ERROR
+    metadata:
+      title: "DES/ECB cipher usage"
+      tier_contribution: 2
+      masvs: ["MASVS-CRYPTO-1"]
+      m1_m10: ["M5"]
+      remediation: "Use AES-GCM with a properly generated key (Keystore when possible)."
+    patterns:
+      - pattern: Cipher.getInstance("DES", ...)
+      - pattern: Cipher.getInstance("DES/ECB/...")
+
+  - id: heisenberg-hardcoded-crypto-key
+    languages: [java, kotlin]
+    message: "Symmetric key material initialised from a hardcoded literal"
+    severity: ERROR
+    metadata:
+      title: "Hardcoded symmetric key"
+      tier_contribution: 2
+      masvs: ["MASVS-CRYPTO-1", "MASVS-CRYPTO-2"]
+      m1_m10: ["M2"]
+      remediation: "Generate keys at runtime (Keystore-backed) or fetch from secure server-side storage."
+    patterns:
+      - pattern: new SecretKeySpec($LIT, ...)
+      - metavariable-regex:
+          metavariable: $LIT
+          regex: '"[A-Za-z0-9+/=]{8,}"'
+
+  - id: heisenberg-static-iv
+    languages: [java, kotlin]
+    message: "Static IV for a block cipher - repeated plaintexts produce identical ciphertext"
+    severity: WARNING
+    metadata:
+      title: "Static initialisation vector"
+      tier_contribution: 2
+      masvs: ["MASVS-CRYPTO-1"]
+      m1_m10: ["M5"]
+      remediation: "Generate a fresh random IV per encryption and transmit it alongside the ciphertext."
+    patterns:
+      - pattern: new IvParameterSpec($LIT)
+      - metavariable-regex:
+          metavariable: $LIT
+          regex: '"[A-Za-z0-9+/=]{8,}"'
+
+  - id: heisenberg-insecure-prng
+    languages: [java, kotlin]
+    message: "java.util.Random used where a crypto-safe PRNG is required"
+    severity: WARNING
+    metadata:
+      title: "Insecure PRNG (java.util.Random)"
+      tier_contribution: 2
+      masvs: ["MASVS-CRYPTO-1"]
+      m1_m10: ["M5"]
+      remediation: "Use SecureRandom for tokens, IVs and keys."
+    patterns:
+      - pattern: new Random(...)
+
+  - id: heisenberg-external-storage-write
+    languages: [java, kotlin]
+    message: "World-readable storage write - any app can read/replace this file"
+    severity: WARNING
+    metadata:
+      title: "Write to world-readable external storage"
+      tier_contribution: 2
+      masvs: ["MASVS-STORAGE-1", "MASVS-STORAGE-2"]
+      m1_m10: ["M2"]
+      remediation: "Keep private data in internal storage; encrypt before writing to external storage."
+    patterns:
+      - pattern: Environment.getExternalStorageDirectory(...)
+
+  - id: heisenberg-exported-receiver-no-perm
+    languages: [java, kotlin]
+    message: "Dynamic receiver registration without a permission requirement"
+    severity: INFO
+    metadata:
+      title: "Unprotected dynamic receiver registration"
+      tier_contribution: 1
+      masvs: ["MASVS-PLATFORM-1"]
+      m1_m10: ["M1"]
+      remediation: "Require a signature permission on exported receivers."
+    patterns:
+      - pattern: registerReceiver($R, $F)
+      - pattern-not: registerReceiver($R, $F, $PERM, ...)
+
+  - id: heisenberg-sms-otp-to-network
+    languages: [java, kotlin]
+    message: "SMS/OTP content combined with network send - classic intercept-and-forward pair"
+    severity: ERROR
+    metadata:
+      title: "SMS interception paired with network egress"
+      tier_contribution: 2
+      masvs: ["MASVS-PLATFORM-2"]
+      m1_m10: ["M1"]
+      remediation: "Remove SMS interception or restrict it to the app's own verification flow (Retriever API)."
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $S = $TM.getTextFromBundle(...);
+              ...
+              $CON.sendData(...);
+          - pattern: |
+              $S = $SMS.getMessageBody(...);
+              ...
+              $URL.openConnection(...);
