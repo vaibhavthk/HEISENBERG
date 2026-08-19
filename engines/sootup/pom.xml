@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  HEISENBERG SootUp taint runner (engines/sootup/pom.xml).
+
+  Builds `heisenberg.sootup.TaintRunner`: an interprocedural source->sink
+  taint analysis over the APK's DEX, via SootUp 4.0.0 (LGPL-2.1, used as a
+  subprocess-only engine - the same class of isolation as semgrep).
+
+  The runner is NEVER imported by the Python core; it is executed as:
+
+      java -cp "<install>/lib/*" heisenberg.sootup.TaintRunner <apk> ...
+
+  and answers a stable JSON contract on stdout (see engines/sootup/README.md).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>app.heisenberg</groupId>
+  <artifactId>sootup-taint-runner</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <sootup.version>4.0.0</sootup.version>
+  </properties>
+
+  <dependencies>
+    <!-- DEX/APK frontend (pulls sootup.core, sootup.java.core, dexlib2) -->
+    <dependency>
+      <groupId>org.soot-oss</groupId>
+      <artifactId>sootup.apk.frontend</artifactId>
+      <version>${sootup.version}</version>
+    </dependency>
+    <!-- CHA/RTA call graph algorithms -->
+    <dependency>
+      <groupId>org.soot-oss</groupId>
+      <artifactId>sootup.callgraph</artifactId>
+      <version>${sootup.version}</version>
+    </dependency>
+    <!-- IFDS/IDE framework + heros solver -->
+    <dependency>
+      <groupId>org.soot-oss</groupId>
+      <artifactId>sootup.analysis.interprocedural</artifactId>
+      <version>${sootup.version}</version>
+    </dependency>
+    <!-- android.jar loading for framework classes -->
+    <dependency>
+      <groupId>org.soot-oss</groupId>
+      <artifactId>sootup.java.bytecode.frontend</artifactId>
+      <version>${sootup.version}</version>
+    </dependency>
+    <!-- quiet, deterministic logging on stderr -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>2.0.16</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>sootup-taint-runner</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.2</version>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <Heisenberg-Engine>sootup</Heisenberg-Engine>
+              <Heisenberg-Contract>1</Heisenberg-Contract>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
