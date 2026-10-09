@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "heisenberg",
+          "version": "0.3.1",
+          "informationUri": "https://github.com/example/heisenberg-apk",
+          "rules": [
+            {
+              "id": "HBS-INTEGRITY",
+              "name": "local header for 'AndroidManifest.xml' does not match the central directory (forged entry view)",
+              "properties": {
+                "finding-id": "HBS-A3B71F0EAE",
+                "tier-contribution": 2,
+                "base-rate": null,
+                "masvs": [],
+                "m1-m10": [
+                  "M7"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "tier": 2,
+        "tier-reason": "tier 2 reached through verified findings",
+        "verified-level": "warning",
+        "package-name": null,
+        "sha256": "b8d238f27e882bac37f5435e45a4d269888667a0e9851d9e4beff9073ade70ff",
+        "signer-scheme": "v2",
+        "signer-reference-key": null,
+        "ledger-gaps": [
+          "identity.reference_key",
+          "triage.packers",
+          "decompile.java",
+          "smali.extract",
+          "manifest.components",
+          "permissions.declared_vs_used",
+          "network.config",
+          "webview.config",
+          "crypto.checks",
+          "storage.checks",
+          "secrets.detect",
+          "endpoints.extract",
+          "components.exported",
+          "sdk.inventory",
+          "cve.scan",
+          "sbom.generate",
+          "native.capabilities",
+          "native.strings",
+          "taint.trace",
+          "taint.dataflow",
+          "behaviour.rules",
+          "privacy.map",
+          "threat.model"
+        ]
+      },
+      "results": [
+        {
+          "ruleId": "HBS-INTEGRITY",
+          "level": "error",
+          "message": {
+            "text": "local header for 'AndroidManifest.xml' does not match the central directory (forged entry view)"
+          },
+          "properties": {
+            "finding-id": "HBS-A3B71F0EAE",
+            "severity": "high",
+            "verified": true,
+            "base-rate": null,
+            "tier-contribution": 2,
+            "confidence": "high",
+            "masvs": [],
+            "m1-m10": [
+              "M7"
+            ],
+            "limits": "structural mismatch only: cryptographic signature validity is checked by core/identity.py"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "integrity/integrity.dump.txt"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "HBS-INTEGRITY",
+          "level": "error",
+          "message": {
+            "text": "raw central-directory walk disagrees with the ZIP reader (hidden entries)"
+          },
+          "properties": {
+            "finding-id": "HBS-B1458023EB",
+            "severity": "high",
+            "verified": true,
+            "base-rate": null,
+            "tier-contribution": 2,
+            "confidence": "high",
+            "masvs": [],
+            "m1-m10": [
+              "M7"
+            ],
+            "limits": "structural mismatch only: cryptographic signature validity is checked by core/identity.py"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "integrity/integrity.dump.txt"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
