@@ -1,0 +1,996 @@
+{
+  "schema_version": 1,
+  "sha256": "52b6d4cdbf2cb7ab6aa19705e1abc132f9cf2506f1df010d0e8cdb1b92888b82",
+  "container": {
+    "kind": "apk",
+    "magic": "504b0304",
+    "size_bytes": 2275,
+    "entry_count": 2,
+    "has_manifest": true
+  },
+  "package_name": "com.heisenberg.demo",
+  "version_name": "1.0",
+  "version_code": 1,
+  "tier": 2,
+  "tier_reason": "tier 2 reached through verified findings",
+  "findings": [
+    {
+      "id": "HBS-72FFAA659E",
+      "rule": "HBS-IDENTITY-UNSIGNED",
+      "title": "Package is not signed (no v1/v2/v3 signature found)",
+      "severity": "high",
+      "tier_contribution": 2,
+      "confidence": "high",
+      "base_rate": null,
+      "evidence": {
+        "artifact": "signing/signing.dump.txt",
+        "entity": "zip-container",
+        "location": {
+          "line": 3,
+          "column": null,
+          "offset": null
+        },
+        "snippet_hash": "sha256:3d53f41f6cafa811ad62fed0d923a90ec3e5b9b9fb7386052ef3867ede4d65ea"
+      },
+      "taint_path": [],
+      "verified": true,
+      "suppressed": false,
+      "suppression_reason": null,
+      "masvs": [],
+      "m1_m10": [
+        "M8"
+      ],
+      "remediation": "Sign the release build with apksigner (v2/v3) before distribution.",
+      "limits": "signature *validity* is not verified in-process; only its presence is"
+    },
+    {
+      "id": "HBS-085DB972D5",
+      "rule": "HBS-PERM-USED-NOT-DECLARED",
+      "title": "API requiring READ_EXTERNAL_STORAGE is called but the permission is not declared",
+      "severity": "high",
+      "tier_contribution": 2,
+      "confidence": "medium",
+      "base_rate": null,
+      "evidence": {
+        "artifact": "privacy/permissions.dump.txt",
+        "entity": "Landroid/os/Environment;->getExternalStorageDirectory",
+        "location": {
+          "line": 1,
+          "column": null,
+          "offset": null
+        },
+        "snippet_hash": "sha256:bec495d1f7d5e737cff9f0ba5b96957cab85a14e8f5aee65124f37dbe3b54ea4"
+      },
+      "taint_path": [],
+      "verified": true,
+      "suppressed": false,
+      "suppression_reason": null,
+      "masvs": [
+        "MASVS-PLATFORM-1"
+      ],
+      "m1_m10": [
+        "M3"
+      ],
+      "remediation": "Declare the permission (the API will throw SecurityException without it) or remove the API usage.",
+      "limits": "API reference matching, not call-graph proof: the reference may be dead code"
+    },
+    {
+      "id": "HBS-9DFBA9C3A8",
+      "rule": "MASVS-CRYPTO-2/hardcoded-symmetric-key",
+      "title": "Symmetric key constructed from literal bytes (SecretKeySpec + string pool)",
+      "severity": "high",
+      "tier_contribution": 1,
+      "confidence": "medium",
+      "base_rate": null,
+      "evidence": {
+        "artifact": "dex/classes.dex.strings.txt",
+        "entity": "string[12]",
+        "location": {
+          "line": 12,
+          "column": null,
+          "offset": null
+        },
+        "snippet_hash": "sha256:01eac153e9fa5b54748e6b8dd3694d029fdd5a1f6a0b8c647b2dcf7b02987894"
+      },
+      "taint_path": [],
+      "verified": true,
+      "suppressed": false,
+      "suppression_reason": null,
+      "masvs": [
+        "MASVS-CRYPTO-2"
+      ],
+      "m1_m10": [
+        "M10"
+      ],
+      "remediation": "Derive keys from the Android Keystore; never embed key bytes.",
+      "limits": "class reference only: proves the API is linked, not that the key is literal - decompile to confirm"
+    },
+    {
+      "id": "HBS-92BBEFBB27",
+      "rule": "HBS-PERM-DECLARED-NOT-USED",
+      "title": "INTERNET is declared but no matching API usage was observed",
+      "severity": "low",
+      "tier_contribution": 1,
+      "confidence": "low",
+      "base_rate": null,
+      "evidence": {
+        "artifact": "privacy/permissions.dump.txt",
+        "entity": "android.permission.INTERNET",
+        "location": {
+          "line": 2,
+          "column": null,
+          "offset": null
+        },
+        "snippet_hash": "sha256:ffdd477f61287d913ef32dbcc432891250d7755991d55dc690dc60cdbcb4e680"
+      },
+      "taint_path": [],
+      "verified": true,
+      "suppressed": false,
+      "suppression_reason": null,
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ],
+      "m1_m10": [
+        "M6"
+      ],
+      "remediation": "Remove the permission (least privilege) unless the usage hides behind reflection.",
+      "limits": "string-surface matching only: reflective or JNI usage can appear unused"
+    },
+    {
+      "id": "HBS-EBB871DE1C",
+      "rule": "HBS-PERM-DECLARED-NOT-USED",
+      "title": "ACCESS_FINE_LOCATION is declared but no matching API usage was observed",
+      "severity": "low",
+      "tier_contribution": 1,
+      "confidence": "low",
+      "base_rate": null,
+      "evidence": {
+        "artifact": "privacy/permissions.dump.txt",
+        "entity": "android.permission.ACCESS_FINE_LOCATION",
+        "location": {
+          "line": 3,
+          "column": null,
+          "offset": null
+        },
+        "snippet_hash": "sha256:1a6e149a8d70342182980539e5387d687cf9990c1cd9703c15dc614b5e3558af"
+      },
+      "taint_path": [],
+      "verified": true,
+      "suppressed": false,
+      "suppression_reason": null,
+      "masvs": [
+        "MASVS-PRIVACY-1"
+      ],
+      "m1_m10": [
+        "M6"
+      ],
+      "remediation": "Remove the permission (least privilege) unless the usage hides behind reflection.",
+      "limits": "string-surface matching only: reflective or JNI usage can appear unused"
+    },
+    {
+      "id": "HBS-AC34B48DB1",
+      "rule": "MASVS-PLATFORM-2/webview-js-enabled",
+      "title": "WebView JavaScript execution enabled (setJavaScriptEnabled)",
+      "severity": "low",
+      "tier_contribution": 1,
+      "confidence": "medium",
+      "base_rate": null,
+      "evidence": {
+        "artifact": "dex/classes.dex.strings.txt",
+        "entity": "string[11]",
+        "location": {
+          "line": 11,
+          "column": null,
+          "offset": null
+        },
+        "snippet_hash": "sha256:3038483dfb687777f68ac484ac03d0ba1e7ff93fc85336c726b421c984408e68"
+      },
+      "taint_path": [],
+      "verified": true,
+      "suppressed": false,
+      "suppression_reason": null,
+      "masvs": [
+        "MASVS-PLATFORM-2"
+      ],
+      "m1_m10": [
+        "M8"
+      ],
+      "remediation": "Keep JS enabled only on trusted content; disable for untrusted web sources.",
+      "limits": "API presence only: enabled state is an argument, not a constant"
+    },
+    {
+      "id": "HBS-2C7B96F2D7",
+      "rule": "MASVS-STORAGE-2/external-storage",
+      "title": "External (shared) storage access (world-readable on old devices)",
+      "severity": "low",
+      "tier_contribution": 1,
+      "confidence": "medium",
+      "base_rate": null,
+      "evidence": {
+        "artifact": "dex/classes.dex.strings.txt",
+        "entity": "string[10]",
+        "location": {
+          "line": 10,
+          "column": null,
+          "offset": null
+        },
+        "snippet_hash": "sha256:3a4260a5c3e0a97bacec1818cc9ef8f346e2e99e9cc1383e90af86cdc714fd0b"
+      },
+      "taint_path": [],
+      "verified": true,
+      "suppressed": false,
+      "suppression_reason": null,
+      "masvs": [
+        "MASVS-STORAGE-2"
+      ],
+      "m1_m10": [
+        "M9"
+      ],
+      "remediation": "Use app-private storage; never write sensitive data to shared storage.",
+      "limits": "API presence only: the data written is not inferred"
+    }
+  ],
+  "masvs": {
+    "controls": [
+      {
+        "control_id": "MASVS-STORAGE-1",
+        "group": "STORAGE",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-STORAGE-2",
+        "group": "STORAGE",
+        "status": "fail",
+        "evidence_id": null,
+        "note": "finding HBS-2C7B96F2D7 (MASVS-STORAGE-2)"
+      },
+      {
+        "control_id": "MASVS-CRYPTO-1",
+        "group": "CRYPTO",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-CRYPTO-2",
+        "group": "CRYPTO",
+        "status": "fail",
+        "evidence_id": null,
+        "note": "finding HBS-9DFBA9C3A8 (MASVS-CRYPTO-2)"
+      },
+      {
+        "control_id": "MASVS-AUTH-1",
+        "group": "AUTH",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-AUTH-2",
+        "group": "AUTH",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-AUTH-3",
+        "group": "AUTH",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-NETWORK-1",
+        "group": "NETWORK",
+        "status": "pass",
+        "evidence_id": null,
+        "note": "usesCleartextTraffic=false and no cleartext endpoint observed in the DEX string pool"
+      },
+      {
+        "control_id": "MASVS-NETWORK-2",
+        "group": "NETWORK",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-PLATFORM-1",
+        "group": "PLATFORM",
+        "status": "fail",
+        "evidence_id": null,
+        "note": "finding HBS-085DB972D5 (MASVS-PLATFORM-1)"
+      },
+      {
+        "control_id": "MASVS-PLATFORM-2",
+        "group": "PLATFORM",
+        "status": "fail",
+        "evidence_id": null,
+        "note": "finding HBS-AC34B48DB1 (MASVS-PLATFORM-2)"
+      },
+      {
+        "control_id": "MASVS-PLATFORM-3",
+        "group": "PLATFORM",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-CODE-1",
+        "group": "CODE",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-CODE-2",
+        "group": "CODE",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-CODE-3",
+        "group": "CODE",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-CODE-4",
+        "group": "CODE",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-RESILIENCE-1",
+        "group": "RESILIENCE",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-RESILIENCE-2",
+        "group": "RESILIENCE",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-RESILIENCE-3",
+        "group": "RESILIENCE",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-RESILIENCE-4",
+        "group": "RESILIENCE",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-PRIVACY-1",
+        "group": "PRIVACY",
+        "status": "fail",
+        "evidence_id": null,
+        "note": "finding HBS-92BBEFBB27 (MASVS-PRIVACY-1)"
+      },
+      {
+        "control_id": "MASVS-PRIVACY-2",
+        "group": "PRIVACY",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-PRIVACY-3",
+        "group": "PRIVACY",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      },
+      {
+        "control_id": "MASVS-PRIVACY-4",
+        "group": "PRIVACY",
+        "status": "inconclusive",
+        "evidence_id": null,
+        "note": "not established by the in-process capability set (deep checks need engines / taint tracing)"
+      }
+    ],
+    "group": null
+  },
+  "ledger": {
+    "entries": [
+      {
+        "capability": "container.parse",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "integrity.checks",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "identity.signer",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "identity.reference_key",
+        "status": "not_checked",
+        "reason": "no signer certificate recovered",
+        "engines_tried": []
+      },
+      {
+        "capability": "triage.packers",
+        "status": "covered",
+        "reason": "covered by the in-process fingerprint (APKiD refines when installed)",
+        "engines_tried": [
+          "apkid"
+        ]
+      },
+      {
+        "capability": "decompile.java",
+        "status": "not_checked",
+        "reason": "engine unavailable: jadx,apktool,androguard",
+        "engines_tried": [
+          "jadx,apktool,androguard"
+        ]
+      },
+      {
+        "capability": "smali.extract",
+        "status": "not_checked",
+        "reason": "engine unavailable: apktool,androguard",
+        "engines_tried": [
+          "apktool,androguard"
+        ]
+      },
+      {
+        "capability": "manifest.components",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "permissions.declared_vs_used",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "network.config",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "webview.config",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "crypto.checks",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "storage.checks",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "secrets.detect",
+        "status": "covered",
+        "reason": "covered by the in-process DEX string-pool scan (resources scan needs trufflehog)",
+        "engines_tried": [
+          "trufflehog"
+        ]
+      },
+      {
+        "capability": "endpoints.extract",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "components.exported",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "sdk.inventory",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "cve.scan",
+        "status": "not_checked",
+        "reason": "engine unavailable: grype",
+        "engines_tried": [
+          "grype"
+        ]
+      },
+      {
+        "capability": "sbom.generate",
+        "status": "covered",
+        "reason": "covered by the in-process namespace seed (syft refines when installed)",
+        "engines_tried": [
+          "syft"
+        ]
+      },
+      {
+        "capability": "native.hardening",
+        "status": "covered",
+        "reason": "no native libraries present",
+        "engines_tried": []
+      },
+      {
+        "capability": "native.capabilities",
+        "status": "not_checked",
+        "reason": "engine unavailable: capa",
+        "engines_tried": [
+          "capa"
+        ]
+      },
+      {
+        "capability": "native.strings",
+        "status": "not_checked",
+        "reason": "engine unavailable: floss",
+        "engines_tried": [
+          "floss"
+        ]
+      },
+      {
+        "capability": "taint.trace",
+        "status": "not_checked",
+        "reason": "engine unavailable: semgrep",
+        "engines_tried": [
+          "semgrep"
+        ]
+      },
+      {
+        "capability": "taint.dataflow",
+        "status": "not_checked",
+        "reason": "engine unavailable: sootup",
+        "engines_tried": [
+          "sootup"
+        ]
+      },
+      {
+        "capability": "behaviour.rules",
+        "status": "not_checked",
+        "reason": "engine unavailable: quark",
+        "engines_tried": [
+          "quark"
+        ]
+      },
+      {
+        "capability": "il2cpp.analysis",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "privacy.map",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "masvs.audit",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "threat.model",
+        "status": "covered",
+        "reason": null,
+        "engines_tried": []
+      },
+      {
+        "capability": "evidence.verify",
+        "status": "covered",
+        "reason": "verified against materialised artifacts",
+        "engines_tried": []
+      }
+    ]
+  },
+  "engines_used": [
+    {
+      "capability": "triage.packers",
+      "tool": "apkid",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "decompile.java",
+      "tool": "jadx,apktool,androguard",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "smali.extract",
+      "tool": "apktool,androguard",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "secrets.detect",
+      "tool": "trufflehog",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "cve.scan",
+      "tool": "grype",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "sbom.generate",
+      "tool": "syft",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "native.capabilities",
+      "tool": "capa",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "native.strings",
+      "tool": "floss",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "taint.trace",
+      "tool": "semgrep",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "taint.dataflow",
+      "tool": "sootup",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    },
+    {
+      "capability": "behaviour.rules",
+      "tool": "quark",
+      "version": null,
+      "licence": "unknown",
+      "argv": [],
+      "exit_code": null,
+      "status": "unavailable",
+      "stdout_excerpt": "",
+      "stderr_excerpt": ""
+    }
+  ],
+  "components": [
+    {
+      "kind": "activity",
+      "name": "com.heisenberg.demo.MainActivity",
+      "exported": true,
+      "export_reason": "intent-filter",
+      "permission": null,
+      "intent_actions": [
+        "android.intent.action.MAIN"
+      ],
+      "deep_links": [],
+      "debuggable": null
+    },
+    {
+      "kind": "service",
+      "name": "com.heisenberg.demo.SyncService",
+      "exported": false,
+      "export_reason": "declared-exported",
+      "permission": null,
+      "intent_actions": [],
+      "deep_links": [],
+      "debuggable": null
+    }
+  ],
+  "permissions": [
+    {
+      "name": "android.permission.INTERNET",
+      "protection_level": null,
+      "declared": true,
+      "used": null
+    },
+    {
+      "name": "android.permission.ACCESS_FINE_LOCATION",
+      "protection_level": "dangerous",
+      "declared": true,
+      "used": null
+    }
+  ],
+  "sdks": [
+    {
+      "name": "OkHttp",
+      "version": null,
+      "kind": "network",
+      "tracker": false,
+      "evidence": "type:Lokhttp3"
+    }
+  ],
+  "endpoints": [
+    {
+      "raw": "https://api.heisenberg.local/v1/events",
+      "scheme": "https",
+      "host": "api.heisenberg.local",
+      "port": 443,
+      "source": "dex-string-pool"
+    },
+    {
+      "raw": "https://cdn.heisenberg.local/logo.png",
+      "scheme": "https",
+      "host": "cdn.heisenberg.local",
+      "port": 443,
+      "source": "dex-string-pool"
+    }
+  ],
+  "secrets": [],
+  "evidence_chains": [
+    {
+      "evidence_id": "ev-hbs-72ffaa659e",
+      "artifact": "signing/signing.dump.txt",
+      "finding_id": "HBS-72FFAA659E",
+      "entity": "zip-container",
+      "location": {
+        "line": 3,
+        "column": null,
+        "offset": null
+      },
+      "snippet_hash": "sha256:3d53f41f6cafa811ad62fed0d923a90ec3e5b9b9fb7386052ef3867ede4d65ea",
+      "verified": true,
+      "children": []
+    },
+    {
+      "evidence_id": "ev-hbs-085db972d5",
+      "artifact": "privacy/permissions.dump.txt",
+      "finding_id": "HBS-085DB972D5",
+      "entity": "Landroid/os/Environment;->getExternalStorageDirectory",
+      "location": {
+        "line": 1,
+        "column": null,
+        "offset": null
+      },
+      "snippet_hash": "sha256:bec495d1f7d5e737cff9f0ba5b96957cab85a14e8f5aee65124f37dbe3b54ea4",
+      "verified": true,
+      "children": []
+    },
+    {
+      "evidence_id": "ev-hbs-9dfba9c3a8",
+      "artifact": "dex/classes.dex.strings.txt",
+      "finding_id": "HBS-9DFBA9C3A8",
+      "entity": "string[12]",
+      "location": {
+        "line": 12,
+        "column": null,
+        "offset": null
+      },
+      "snippet_hash": "sha256:01eac153e9fa5b54748e6b8dd3694d029fdd5a1f6a0b8c647b2dcf7b02987894",
+      "verified": true,
+      "children": []
+    },
+    {
+      "evidence_id": "ev-hbs-92bbefbb27",
+      "artifact": "privacy/permissions.dump.txt",
+      "finding_id": "HBS-92BBEFBB27",
+      "entity": "android.permission.INTERNET",
+      "location": {
+        "line": 2,
+        "column": null,
+        "offset": null
+      },
+      "snippet_hash": "sha256:ffdd477f61287d913ef32dbcc432891250d7755991d55dc690dc60cdbcb4e680",
+      "verified": true,
+      "children": []
+    },
+    {
+      "evidence_id": "ev-hbs-ebb871de1c",
+      "artifact": "privacy/permissions.dump.txt",
+      "finding_id": "HBS-EBB871DE1C",
+      "entity": "android.permission.ACCESS_FINE_LOCATION",
+      "location": {
+        "line": 3,
+        "column": null,
+        "offset": null
+      },
+      "snippet_hash": "sha256:1a6e149a8d70342182980539e5387d687cf9990c1cd9703c15dc614b5e3558af",
+      "verified": true,
+      "children": []
+    },
+    {
+      "evidence_id": "ev-hbs-ac34b48db1",
+      "artifact": "dex/classes.dex.strings.txt",
+      "finding_id": "HBS-AC34B48DB1",
+      "entity": "string[11]",
+      "location": {
+        "line": 11,
+        "column": null,
+        "offset": null
+      },
+      "snippet_hash": "sha256:3038483dfb687777f68ac484ac03d0ba1e7ff93fc85336c726b421c984408e68",
+      "verified": true,
+      "children": []
+    },
+    {
+      "evidence_id": "ev-hbs-2c7b96f2d7",
+      "artifact": "dex/classes.dex.strings.txt",
+      "finding_id": "HBS-2C7B96F2D7",
+      "entity": "string[10]",
+      "location": {
+        "line": 10,
+        "column": null,
+        "offset": null
+      },
+      "snippet_hash": "sha256:3a4260a5c3e0a97bacec1818cc9ef8f346e2e99e9cc1383e90af86cdc714fd0b",
+      "verified": true,
+      "children": []
+    }
+  ],
+  "manifest": {
+    "parse_status": "parsed",
+    "package": "com.heisenberg.demo",
+    "version_name": "1.0",
+    "version_code": 1,
+    "min_sdk": 24,
+    "target_sdk": 34,
+    "debuggable": false,
+    "allow_backup": false,
+    "uses_cleartext_traffic": false,
+    "compile_sdk_version": null
+  },
+  "signer": {
+    "scheme": "unsigned",
+    "cert_subject": null,
+    "cert_serial": null,
+    "cert_sha256": null,
+    "reference_key": null,
+    "algorithms": [],
+    "valid": null
+  },
+  "dex": {
+    "parse_status": "parsed",
+    "dex_count": 1,
+    "strings": [
+      "Lcom/heisenberg/demo/MainActivity;",
+      "Lcom/heisenberg/demo/SyncService;",
+      "Lcom/heisenberg/demo/SyncJob;",
+      "Landroid/os/Environment;",
+      "Lokhttp3/OkHttpClient;",
+      "https://api.heisenberg.local/v1/events",
+      "https://cdn.heisenberg.local/logo.png",
+      "sendEvent",
+      "syncNow",
+      "getExternalStorageDirectory",
+      "setJavaScriptEnabled",
+      "javax.crypto.spec.SecretKeySpec",
+      "AES/GCM/NoPadding"
+    ],
+    "types": [
+      "Lcom/heisenberg/demo/MainActivity;",
+      "Lcom/heisenberg/demo/SyncService;",
+      "Lcom/heisenberg/demo/SyncJob;",
+      "Landroid/os/Environment;",
+      "Lokhttp3/OkHttpClient;"
+    ],
+    "method_refs": [
+      "Lcom/heisenberg/demo/SyncJob;->syncNow",
+      "Landroid/os/Environment;->getExternalStorageDirectory"
+    ],
+    "field_refs": [],
+    "class_defs": 5
+  },
+  "entry_graph": {
+    "nodes": [
+      {
+        "node_id": "manifest",
+        "label": "com.heisenberg.demo",
+        "kind": "manifest",
+        "risk": null,
+        "detail": null
+      },
+      {
+        "node_id": "com.heisenberg.demo.MainActivity",
+        "label": "MainActivity (activity)",
+        "kind": "activity",
+        "risk": null,
+        "detail": null
+      }
+    ],
+    "edges": [
+      {
+        "source": "manifest",
+        "target": "com.heisenberg.demo.MainActivity",
+        "label": "exported"
+      },
+      {
+        "source": "intent:MAIN",
+        "target": "com.heisenberg.demo.MainActivity",
+        "label": "intent-filter"
+      }
+    ]
+  },
+  "limits": [
+    "static analysis only - the sample was never executed",
+    "no dynamic or runtime behaviour was observed or implied",
+    "in-process surface analysis: call-graph, control-flow and payload semantics need engine-backed deep passes",
+    "signature cryptographic validity is not verified in-process (structure only)"
+  ],
+  "options_echo": {
+    "offline": true,
+    "fail_on": null,
+    "min_tier": null,
+    "masvs_group": null,
+    "engine_timeout_s": 300,
+    "capabilities": null
+  }
+}
