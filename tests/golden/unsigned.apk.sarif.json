@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "heisenberg",
+          "version": "0.3.1",
+          "informationUri": "https://github.com/example/heisenberg-apk",
+          "rules": [
+            {
+              "id": "HBS-IDENTITY-UNSIGNED",
+              "name": "Package is not signed (no v1/v2/v3 signature found)",
+              "properties": {
+                "finding-id": "HBS-72FFAA659E",
+                "tier-contribution": 2,
+                "base-rate": null,
+                "masvs": [],
+                "m1-m10": [
+                  "M8"
+                ]
+              }
+            },
+            {
+              "id": "HBS-PERM-USED-NOT-DECLARED",
+              "name": "API requiring READ_EXTERNAL_STORAGE is called but the permission is not declared",
+              "properties": {
+                "finding-id": "HBS-085DB972D5",
+                "tier-contribution": 2,
+                "base-rate": null,
+                "masvs": [
+                  "MASVS-PLATFORM-1"
+                ],
+                "m1-m10": [
+                  "M3"
+                ]
+              }
+            },
+            {
+              "id": "MASVS-CRYPTO-2/hardcoded-symmetric-key",
+              "name": "Symmetric key constructed from literal bytes (SecretKeySpec + string pool)",
+              "properties": {
+                "finding-id": "HBS-9DFBA9C3A8",
+                "tier-contribution": 1,
+                "base-rate": null,
+                "masvs": [
+                  "MASVS-CRYPTO-2"
+                ],
+                "m1-m10": [
+                  "M10"
+                ]
+              }
+            },
+            {
+              "id": "HBS-PERM-DECLARED-NOT-USED",
+              "name": "INTERNET is declared but no matching API usage was observed",
+              "properties": {
+                "finding-id": "HBS-92BBEFBB27",
+                "tier-contribution": 1,
+                "base-rate": null,
+                "masvs": [
+                  "MASVS-PRIVACY-1"
+                ],
+                "m1-m10": [
+                  "M6"
+                ]
+              }
+            },
+            {
+              "id": "MASVS-PLATFORM-2/webview-js-enabled",
+              "name": "WebView JavaScript execution enabled (setJavaScriptEnabled)",
+              "properties": {
+                "finding-id": "HBS-AC34B48DB1",
+                "tier-contribution": 1,
+                "base-rate": null,
+                "masvs": [
+                  "MASVS-PLATFORM-2"
+                ],
+                "m1-m10": [
+                  "M8"
+                ]
+              }
+            },
+            {
+              "id": "MASVS-STORAGE-2/external-storage",
+              "name": "External (shared) storage access (world-readable on old devices)",
+              "properties": {
+                "finding-id": "HBS-2C7B96F2D7",
+                "tier-contribution": 1,
+                "base-rate": null,
+                "masvs": [
+                  "MASVS-STORAGE-2"
+                ],
+                "m1-m10": [
+                  "M9"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "tier": 2,
+        "tier-reason": "tier 2 reached through verified findings",
+        "verified-level": "warning",
+        "package-name": "com.heisenberg.demo",
+        "sha256": "52b6d4cdbf2cb7ab6aa19705e1abc132f9cf2506f1df010d0e8cdb1b92888b82",
+        "signer-scheme": "unsigned",
+        "signer-reference-key": null,
+        "ledger-gaps": [
+          "identity.reference_key",
+          "decompile.java",
+          "smali.extract",
+          "cve.scan",
+          "native.capabilities",
+          "native.strings",
+          "taint.trace",
+          "taint.dataflow",
+          "behaviour.rules"
+        ]
+      },
+      "results": [
+        {
+          "ruleId": "HBS-IDENTITY-UNSIGNED",
+          "level": "error",
+          "message": {
+            "text": "Package is not signed (no v1/v2/v3 signature found)"
+          },
+          "properties": {
+            "finding-id": "HBS-72FFAA659E",
+            "severity": "high",
+            "verified": true,
+            "base-rate": null,
+            "tier-contribution": 2,
+            "confidence": "high",
+            "masvs": [],
+            "m1-m10": [
+              "M8"
+            ],
+            "limits": "signature *validity* is not verified in-process; only its presence is"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "signing/signing.dump.txt"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "HBS-PERM-USED-NOT-DECLARED",
+          "level": "error",
+          "message": {
+            "text": "API requiring READ_EXTERNAL_STORAGE is called but the permission is not declared"
+          },
+          "properties": {
+            "finding-id": "HBS-085DB972D5",
+            "severity": "high",
+            "verified": true,
+            "base-rate": null,
+            "tier-contribution": 2,
+            "confidence": "medium",
+            "masvs": [
+              "MASVS-PLATFORM-1"
+            ],
+            "m1-m10": [
+              "M3"
+            ],
+            "limits": "API reference matching, not call-graph proof: the reference may be dead code"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "privacy/permissions.dump.txt"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MASVS-CRYPTO-2/hardcoded-symmetric-key",
+          "level": "error",
+          "message": {
+            "text": "Symmetric key constructed from literal bytes (SecretKeySpec + string pool)"
+          },
+          "properties": {
+            "finding-id": "HBS-9DFBA9C3A8",
+            "severity": "high",
+            "verified": true,
+            "base-rate": null,
+            "tier-contribution": 1,
+            "confidence": "medium",
+            "masvs": [
+              "MASVS-CRYPTO-2"
+            ],
+            "m1-m10": [
+              "M10"
+            ],
+            "limits": "class reference only: proves the API is linked, not that the key is literal - decompile to confirm"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dex/classes.dex.strings.txt"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "HBS-PERM-DECLARED-NOT-USED",
+          "level": "note",
+          "message": {
+            "text": "INTERNET is declared but no matching API usage was observed"
+          },
+          "properties": {
+            "finding-id": "HBS-92BBEFBB27",
+            "severity": "low",
+            "verified": true,
+            "base-rate": null,
+            "tier-contribution": 1,
+            "confidence": "low",
+            "masvs": [
+              "MASVS-PRIVACY-1"
+            ],
+            "m1-m10": [
+              "M6"
+            ],
+            "limits": "string-surface matching only: reflective or JNI usage can appear unused"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "privacy/permissions.dump.txt"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "HBS-PERM-DECLARED-NOT-USED",
+          "level": "note",
+          "message": {
+            "text": "ACCESS_FINE_LOCATION is declared but no matching API usage was observed"
+          },
+          "properties": {
+            "finding-id": "HBS-EBB871DE1C",
+            "severity": "low",
+            "verified": true,
+            "base-rate": null,
+            "tier-contribution": 1,
+            "confidence": "low",
+            "masvs": [
+              "MASVS-PRIVACY-1"
+            ],
+            "m1-m10": [
+              "M6"
+            ],
+            "limits": "string-surface matching only: reflective or JNI usage can appear unused"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "privacy/permissions.dump.txt"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MASVS-PLATFORM-2/webview-js-enabled",
+          "level": "note",
+          "message": {
+            "text": "WebView JavaScript execution enabled (setJavaScriptEnabled)"
+          },
+          "properties": {
+            "finding-id": "HBS-AC34B48DB1",
+            "severity": "low",
+            "verified": true,
+            "base-rate": null,
+            "tier-contribution": 1,
+            "confidence": "medium",
+            "masvs": [
+              "MASVS-PLATFORM-2"
+            ],
+            "m1-m10": [
+              "M8"
+            ],
+            "limits": "API presence only: enabled state is an argument, not a constant"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dex/classes.dex.strings.txt"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MASVS-STORAGE-2/external-storage",
+          "level": "note",
+          "message": {
+            "text": "External (shared) storage access (world-readable on old devices)"
+          },
+          "properties": {
+            "finding-id": "HBS-2C7B96F2D7",
+            "severity": "low",
+            "verified": true,
+            "base-rate": null,
+            "tier-contribution": 1,
+            "confidence": "medium",
+            "masvs": [
+              "MASVS-STORAGE-2"
+            ],
+            "m1-m10": [
+              "M9"
+            ],
+            "limits": "API presence only: the data written is not inferred"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dex/classes.dex.strings.txt"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
