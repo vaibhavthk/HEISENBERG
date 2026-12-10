@@ -1,0 +1,46 @@
+name: architecture-laws
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  laws:
+    name: "Layer laws + CLI/MCP definition of done"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install (editable, with dev + mcp extras)
+        run: pip install -e .[dev,mcp]
+
+      - name: No-LLM grep gate (belt and braces alongside the AST test)
+        run: |
+          if grep -rEn "openai|anthropic|litellm|google\.generativeai|mistralai|cohere|ollama" heisenberg/ ; then
+            echo "::error::The scanner must never call an LLM (grep found vendor tokens)"
+            exit 1
+          fi
+          echo "no LLM vendor tokens found"
+
+      - name: Run the law tests (fail with file + rule on any violation)
+        run: pytest tests/ -v
+
+      - name: Lint
+        run: ruff check heisenberg tests scripts
+
+      - name: Build synthetic fixtures (real AXML/DEX/signature formats)
+        run: python3 scripts/make_fixtures.py
+
+      - name: Golden regression (SARIF + normalised ScanResult)
+        run: python3 scripts/golden_capture.py --compare
+
+      - name: Definition of done (JSON purity, gates, verified evidence, no-LLM)
+        run: python3 scripts/ci_dod.py
+
+      - name: Definition of done - MCP tools
+        run: |
+          heisenberg mcp --list-tools
