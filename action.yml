@@ -1,0 +1,48 @@
+name: "Heisenberg APK Scan"
+description: >-
+  Deterministic offline Android APK static analysis with verifiable evidence.
+  Emits SARIF for Code Scanning and fails the gate on tier/severity.
+
+inputs:
+  apk-path:
+    description: "Path (or glob) of the APK/AAB to scan."
+    required: true
+  fail-on:
+    description: "Exit 1 when any finding is at or above this severity."
+    required: false
+    default: "high"
+  min-tier:
+    description: "Exit 1 when the Evidence Tier is at or above this value (0-4)."
+    required: false
+    default: ""
+  output-dir:
+    description: "Where report files are written."
+    required: false
+    default: "heisenberg-report"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install heisenberg
+      shell: bash
+      run: pip install "${{ github.action_path }}"
+
+    - name: Scan
+      shell: bash
+      run: |
+        heisenberg scan "${{ inputs.apk-path }}" \
+          --format sarif,json \
+          --output "${{ inputs.output-dir }}" \
+          --fail-on "${{ inputs.fail-on }}" \
+          ${{ inputs.min-tier != '' && format('--min-tier {0}', inputs.min-tier) || '' }}
+
+    - name: Upload SARIF artifact (upload with github/codeql-action afterwards)
+      shell: bash
+      run: |
+        echo "SARIF written to ${{ inputs.output-dir }}/heisenberg-report.sarif"
+        ls -la "${{ inputs.output-dir }}"
